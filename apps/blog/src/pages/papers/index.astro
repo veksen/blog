@@ -1,0 +1,426 @@
+---
+import { getCollection } from "astro:content";
+import Papers from "../../layouts/Papers.astro";
+
+const mine = (await getCollection("papers")).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const starts = [
+  "why do we sleep",
+  "attention is all you need",
+  "bike lanes and traffic",
+  "origin of the moon",
+];
+const classics = [
+  {
+    id: "W3177828909",
+    title: "Highly accurate protein structure prediction with AlphaFold",
+    by: "John Jumper and others, 2021",
+    why: "How a neural network learned to predict the shape of proteins.",
+  },
+  {
+    id: "W2013875781",
+    title:
+      "An Efficiency Comparison of Document Preparation Systems Used in Academic Research and Development",
+    by: "Markus Knauff and Jelica Nejasmic, 2014",
+    why: "Word and LaTeX users raced each other to typeset the same pages.",
+  },
+  {
+    id: "W3035965352",
+    title: "Array programming with NumPy",
+    by: "Charles R. Harris and others, 2020",
+    why: "The library under most scientific Python, described by its authors.",
+  },
+  {
+    id: "W2416241581",
+    title: "The natural selection of bad science",
+    by: "Paul E. Smaldino and Richard McElreath, 2016",
+    why: "Why rewarding more papers produces worse ones.",
+  },
+];
+---
+
+<Papers
+  mode="find"
+  title="Papers: search and read the world's research"
+  description="Search almost 300 million academic papers and theses, and read the open ones in a clean, typeset page."
+>
+  <form class="search" role="search" id="search" action="/papers/">
+    <label for="q"><h1>Find a paper</h1></label>
+    <div class="field">
+      <input
+        id="q"
+        name="q"
+        type="search"
+        required
+        autocomplete="off"
+        placeholder="Title, author, question or DOI"
+      />
+      <button type="submit">Search</button>
+    </div>
+    <div class="options" id="options" hidden>
+      <label
+        ><input type="checkbox" name="here" value="1" /> Readable here</label
+      >
+      <label
+        ><input type="checkbox" name="free" value="1" /> Free anywhere</label
+      >
+      <label
+        ><input type="checkbox" name="theses" value="1" /> Theses only</label
+      >
+      <span class="range">
+        <input
+          type="number"
+          name="from"
+          min="1400"
+          max="2100"
+          placeholder="From"
+          aria-label="From year"
+        />
+        <span aria-hidden="true">–</span>
+        <input
+          type="number"
+          name="to"
+          min="1400"
+          max="2100"
+          placeholder="To"
+          aria-label="To year"
+        />
+      </span>
+      <label class="sort"
+        >Sort
+        <select name="sort">
+          <option value="relevance">Best match</option>
+          <option value="cited">Most cited</option>
+          <option value="new">Newest</option>
+        </select>
+      </label>
+    </div>
+  </form>
+
+  <div id="landing">
+    <p class="lede">
+      Almost 300 million papers and theses are listed here. Open-access articles
+      from PubMed Central open as a typeset page. For the rest, you get the
+      abstract and a link to the source.
+    </p>
+    <p class="starts">
+      Try {
+        starts.map((s, i) => (
+          <>
+            {i > 0 && ", "}
+            <a href={`/papers/?q=${encodeURIComponent(s)}`}>{s}</a>
+          </>
+        ))
+      }
+    </p>
+
+    <section>
+      <h2>Good first reads</h2>
+      <ol class="list">
+        {
+          classics.map((p) => (
+            <li>
+              <a class="entry" href={`/papers/read/?id=${p.id}`}>
+                <>
+                  <h3>{p.title}</h3>
+                  <p class="meta">{p.by}</p>
+                  <p class="why">{p.why}</p>
+                </>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section>
+      <h2>Papers by Jean-Philippe</h2>
+      <ol class="list">
+        {
+          mine.map((p) => (
+            <li>
+              <a class="entry" href={`/papers/${p.id}/`}>
+                <>
+                  <h3>{p.data.title}</h3>
+                  <p class="meta">
+                    Reading level: {p.data.level.toLowerCase()}
+                  </p>
+                  <p class="why">{p.data.summary}</p>
+                </>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+  </div>
+
+  <div id="results" hidden>
+    <p id="status" role="status"></p>
+    <figure id="years" hidden>
+      <div class="bars"></div>
+      <figcaption><span></span><span></span></figcaption>
+    </figure>
+    <ol class="list" id="list"></ol>
+    <nav class="pages" aria-label="Result pages" hidden>
+      <a rel="prev">Previous</a><span></span><a rel="next">Next</a>
+    </nav>
+  </div>
+
+  <footer>
+    Search data from <a href="https://openalex.org">OpenAlex</a> and <a
+      href="https://www.crossref.org">Crossref</a
+    >. Full text from <a href="https://pmc.ncbi.nlm.nih.gov">PubMed Central</a> and
+    <a href="https://europepmc.org">Europe PMC</a>.
+  </footer>
+
+  <script>
+    import {
+      search,
+      years,
+      byline,
+      typeName,
+      type Paper,
+      type Query,
+    } from "../../papers/openalex";
+
+    const $ = <T extends HTMLElement>(s: string) =>
+      document.querySelector<T>(s)!;
+    const form = $<HTMLFormElement>("#search");
+    const status = $("#status");
+    const n = (x: number) => x.toLocaleString("en");
+
+    function read(): Query {
+      const u = new URLSearchParams(location.search);
+      const year = (k: string) => {
+        const v = Number(u.get(k));
+        return v >= 1400 && v <= 2100 ? Math.floor(v) : null;
+      };
+      const sort = u.get("sort");
+      return {
+        q: (u.get("q") ?? "").trim(),
+        sort: sort === "cited" || sort === "new" ? sort : "relevance",
+        here: u.has("here"),
+        free: u.has("free"),
+        theses: u.has("theses"),
+        from: year("from"),
+        to: year("to"),
+        page: Math.min(
+          500,
+          Math.max(1, Math.floor(Number(u.get("page"))) || 1)
+        ),
+      };
+    }
+    function link(s: Query): string {
+      const u = new URLSearchParams({ q: s.q });
+      if (s.sort !== "relevance") u.set("sort", s.sort);
+      for (const k of ["here", "free", "theses"] as const)
+        if (s[k]) u.set(k, "1");
+      for (const k of ["from", "to"] as const) if (s[k]) u.set(k, String(s[k]));
+      if (s.page > 1) u.set("page", String(s.page));
+      return "/papers/?" + u;
+    }
+    function el(tag: string, cls: string, text: string) {
+      const e = document.createElement(tag);
+      e.className = cls;
+      e.textContent = text;
+      return e;
+    }
+
+    function entry(p: Paper): HTMLLIElement {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.className = "entry";
+      a.href = "/papers/read/?id=" + encodeURIComponent(p.id);
+      const title = el("h3", "", p.title);
+      title.setAttribute("dir", "auto");
+      a.append(title);
+      a.append(
+        el(
+          "p",
+          "meta",
+          [byline(p), p.venue, p.year, typeName(p.type)]
+            .filter(Boolean)
+            .join(", ")
+        )
+      );
+      if (p.abstract)
+        a.append(
+          el(
+            "p",
+            "why",
+            p.abstract.length > 260
+              ? p.abstract.slice(0, 260).replace(/\s+\S*$/, "") + "…"
+              : p.abstract
+          )
+        );
+      const facts = document.createElement("p");
+      facts.className = "facts";
+      if (p.retracted) facts.append(el("span", "retracted", "Retracted"));
+      if (p.here) facts.append(el("span", "here", "Readable here"));
+      else if (p.free) facts.append(el("span", "", "Free elsewhere"));
+      if (p.cited)
+        facts.append(
+          el(
+            "span",
+            "",
+            `Cited ${n(p.cited)} ${p.cited === 1 ? "time" : "times"}`
+          )
+        );
+      if (facts.childElementCount) a.append(facts);
+      li.append(a);
+      return li;
+    }
+
+    function chart(s: Query, data: Map<number, number>) {
+      const fig = $("#years"),
+        bars = fig.querySelector(".bars")!;
+      const ys = [...data.keys()].sort((a, b) => a - b);
+      if (ys.length < 3) {
+        fig.hidden = true;
+        return;
+      }
+      const last = ys.at(-1)!,
+        top = Math.max(...data.values());
+      // Start at the first year worth drawing; decades of near-empty bars would squash the rest.
+      let first = ys.find((y) => data.get(y)! >= top * 0.02) ?? ys[0];
+      if (s.from) first = Math.max(ys[0], Math.min(first, s.from));
+      first = Math.min(first, last - 15);
+      const [left, right] = fig.querySelectorAll("figcaption span");
+      const rest = () => {
+        left.textContent = String(first);
+        right.textContent = String(last);
+      };
+      rest();
+      bars.replaceChildren();
+      for (let y = first; y <= last; y++) {
+        const c = data.get(y) ?? 0;
+        const a = document.createElement("a");
+        a.href = link({ ...s, from: y, to: y, page: 1 });
+        a.tabIndex = -1;
+        a.title = `${y}: ${n(c)} papers`;
+        a.style.setProperty("--h", String(c / top));
+        if ((s.from && y < s.from) || (s.to && y > s.to)) a.className = "out";
+        bars.append(a);
+      }
+      fig.hidden = false;
+    }
+
+    let run = 0;
+    async function show() {
+      const me = ++run,
+        s = read();
+      const f = form.elements as any;
+      f.q.value = s.q;
+      f.here.checked = s.here;
+      f.free.checked = s.free;
+      f.theses.checked = s.theses;
+      f.from.value = s.from ?? "";
+      f.to.value = s.to ?? "";
+      f.sort.value = s.sort;
+      $("#landing").hidden = !!s.q;
+      $("#results").hidden = !s.q;
+      $("#options").hidden = !s.q;
+      document.documentElement.toggleAttribute("data-searching", !!s.q);
+      document.title = s.q
+        ? `${s.q} · Papers`
+        : "Papers: search and read the world's research";
+      if (!s.q) return;
+      const doi = s.q.match(
+        /^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)?(10\.\d{4,}\/\S+)$/i
+      );
+      if (doi) {
+        location.replace(
+          "/papers/read/?id=" + encodeURIComponent("doi:" + doi[1])
+        );
+        return;
+      }
+
+      const list = $("#list"),
+        pages = $(".pages");
+      status.textContent = "Searching…";
+      list.classList.add("busy");
+      pages.hidden = true;
+      const chartReady = years(s).then(
+        (d) => {
+          if (me === run) chart(s, d);
+        },
+        () => {
+          if (me === run) $("#years").hidden = true;
+        }
+      );
+      try {
+        const r = await search(s);
+        if (me !== run) return;
+        status.textContent = r.total
+          ? `${n(r.total)} ${r.total === 1 ? "paper" : "papers"}`
+          : "Nothing matched. Try fewer words, or remove a filter.";
+        if (r.source === "crossref")
+          status.textContent +=
+            ". OpenAlex is limiting searches from your connection right now, so these come from Crossref. “Readable here” and “Free anywhere” don't apply to them.";
+        list.replaceChildren(...r.papers.map(entry));
+        const lastPage = Math.min(500, Math.ceil(r.total / 20));
+        if (lastPage > 1) {
+          const [prev, next] = pages.querySelectorAll("a");
+          prev.hidden = s.page <= 1;
+          next.hidden = s.page >= lastPage;
+          prev.href = link({ ...s, page: s.page - 1 });
+          next.href = link({ ...s, page: s.page + 1 });
+          pages.querySelector("span")!.textContent = `Page ${n(s.page)}`;
+          pages.hidden = false;
+        }
+      } catch {
+        if (me !== run) return;
+        list.replaceChildren();
+        status.textContent =
+          "The search service didn't answer. Check your connection, then search again.";
+      } finally {
+        if (me === run) list.classList.remove("busy");
+      }
+      await chartReady;
+    }
+
+    function go(url: string) {
+      history.pushState(null, "", url);
+      scrollTo(0, 0);
+      show();
+    }
+    function submit() {
+      const f = form.elements as any;
+      if (!f.q.value.trim()) return;
+      go(
+        link({
+          q: f.q.value.trim(),
+          sort: f.sort.value,
+          here: f.here.checked,
+          free: f.free.checked,
+          theses: f.theses.checked,
+          from: Number(f.from.value) || null,
+          to: Number(f.to.value) || null,
+          page: 1,
+        })
+      );
+    }
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submit();
+    });
+    $("#options").addEventListener("change", submit);
+    document.addEventListener("click", (e) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>("a[href]");
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      const u = new URL(a.href);
+      if (
+        u.origin === location.origin &&
+        u.pathname === "/papers/" &&
+        !u.hash
+      ) {
+        e.preventDefault();
+        go(u.pathname + u.search);
+      }
+    });
+    addEventListener("popstate", show);
+    show();
+  </script>
+</Papers>

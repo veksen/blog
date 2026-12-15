@@ -16,4 +16,15 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { blog };
+const papers = defineCollection({
+  loader: glob({ base: "./src/content/papers", pattern: "**/*.md" }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    level: z.string(),
+    order: z.number(),
+    pubDate: z.coerce.date(),
+  }),
+});
+
+export const collections = { blog, papers };

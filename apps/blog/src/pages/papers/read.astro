@@ -1,0 +1,22 @@
+---
+import Papers from "../../layouts/Papers.astro";
+---
+
+<Papers
+  mode="read"
+  query
+  title="Paper"
+  description="Read an academic paper in a clean, typeset page."
+>
+  <div class="desk">
+    <nav class="toc" aria-label="Contents" hidden><ol></ol></nav>
+    <article class="sheet" aria-busy="true">
+      <p class="loading" role="status">Opening the paper…</p>
+      <noscript>This page needs JavaScript to fetch the paper.</noscript>
+    </article>
+  </div>
+  <script>
+    import { open } from "../../papers/reader";
+    open();
+  </script>
+</Papers>

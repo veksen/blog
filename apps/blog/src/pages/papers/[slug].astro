@@ -1,0 +1,55 @@
+---
+import { getCollection, render } from "astro:content";
+import Papers from "../../layouts/Papers.astro";
+
+export async function getStaticPaths() {
+  return (await getCollection("papers")).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const date = entry.data.pubDate.toLocaleDateString("en", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+  timeZone: "UTC",
+});
+---
+
+<Papers
+  mode="read"
+  title={`${entry.data.title} · Jean-Philippe Sirois`}
+  description={entry.data.summary}
+>
+  <div class="desk">
+    <nav class="toc" aria-label="Contents">
+      <ol>
+        {
+          headings
+            .filter((h) => h.depth === 2)
+            .map((h) => (
+              <li>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))
+        }
+      </ol>
+    </nav>
+    <article class="sheet">
+      <header class="front">
+        <h1>{entry.data.title}</h1>
+        <p class="authors">Jean-Philippe Sirois, with Claude</p>
+        <p class="source">
+          {date}. Reading level: {entry.data.level.toLowerCase()}.
+        </p>
+      </header>
+      <div class="text"><Content /></div>
+    </article>
+  </div>
+  <script>
+    import { follow } from "../../papers/reader";
+    follow();
+  </script>
+</Papers>

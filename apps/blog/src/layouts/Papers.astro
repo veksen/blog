@@ -1,0 +1,70 @@
+---
+import "@fontsource-variable/source-serif-4/opsz.css";
+import "@fontsource-variable/source-serif-4/opsz-italic.css";
+import "../styles/papers.css";
+
+interface Props { title: string; description: string; mode: "find" | "read"; query?: boolean }
+const { title, description, mode, query = false } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" data-mode={mode}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {!query && <link rel="canonical" href={url} />}
+    {query && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <script is:inline>
+      try {
+        const r = document.documentElement;
+        r.dataset.light = localStorage.getItem("papers-light") || "auto";
+        r.style.setProperty("--size", localStorage.getItem("papers-size") || "1");
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="bar">
+      <a class="home" href="/papers/">Papers</a>
+      {mode === "read" && (
+        <form class="bar-search" action="/papers/" role="search">
+          <input type="search" name="q" aria-label="Search papers" placeholder="Search" autocomplete="off" />
+        </form>
+      )}
+      {mode === "read" && (
+        <div class="tools">
+          <button type="button" data-size="-1" aria-label="Smaller text"><span aria-hidden="true" style="font-size:.8em">A</span></button>
+          <button type="button" data-size="1" aria-label="Larger text"><span aria-hidden="true">A</span></button>
+          <button type="button" data-light>Night</button>
+        </div>
+      )}
+      <a class="owner" href="/">Jean-Philippe Sirois</a>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    {mode === "read" && (
+      <script>
+        const root = document.documentElement;
+        const store = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private window */ } };
+        const dark = () => root.dataset.light === "night" || (root.dataset.light !== "day" && matchMedia("(prefers-color-scheme: dark)").matches);
+        const light = document.querySelector<HTMLButtonElement>("[data-light]:not(html)")!;
+        const label = () => { light.textContent = dark() ? "Day" : "Night"; };
+        label();
+        light.addEventListener("click", () => { root.dataset.light = dark() ? "day" : "night"; store("papers-light", root.dataset.light); label(); });
+        document.querySelectorAll<HTMLButtonElement>("[data-size]").forEach((b) => b.addEventListener("click", () => {
+          const now = parseFloat(root.style.getPropertyValue("--size")) || 1;
+          const next = Math.min(1.4, Math.max(0.85, now + Number(b.dataset.size) * 0.08)).toFixed(2);
+          root.style.setProperty("--size", next);
+          store("papers-size", next);
+        }));
+      </script>
+    )}
+  </body>
+</html>
