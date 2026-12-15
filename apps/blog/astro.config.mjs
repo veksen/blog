@@ -7,7 +7,7 @@ import react from '@astrojs/react';
 
 // https://astro.build/config
 export default defineConfig({
-	site: 'https://example.com',
+	site: 'https://sirois.xyz',
 	integrations: [mdx(), sitemap(), react()],
 	output: "static",
 	adapter: node({ mode: "standalone" })
