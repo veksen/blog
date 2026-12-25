@@ -1,66 +1,77 @@
 ---
+import Note from "../components/Note.astro";
+import { NoteLink } from "../components/NoteLink";
 import Layout from "../layouts/Base.astro";
+import { projects } from "../projects";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../consts";
+
+// Stand-in text until the Query Doctor writeup is ready
+const queryDoctor = projects.find(({ name }) => name === "Query Doctor")!;
 ---
 
 <Layout title={SITE_TITLE} description={SITE_DESCRIPTION}>
-  <h1>I'm Jean-Philippe</h1>
-  <p>
-    Hybrid web developer & designer, specialized in UI and front-end
-    development, experienced with the whole stack. My current tools of choice
-    are React and React-Native on TypeScript, and more recently .NET/C#.
-  </p>
-  <p>
-    I'm currently working for <a href="https://querydoctor.com" target="_blank">Query Doctor</a>,
-    a small company creating tools and visualizations to help developers understand and optimize
-    their PostgreSQL databases.
-  <p>
-    Outside of work, traveling, music & concerts, but also a lot of programming
-    and side-projects. I have a recent interest for taking better care of my
-    body: eating better, understanding what I eat, exercising more, and going
-    to the gym. Previously, I did a lot of sports photography.
-  </p>
+  <div class="flow">
+    <h1>I’m Jean-Philippe</h1>
+    <p>
+      Hybrid web developer & designer, specialized in UI and front-end
+      development, experienced with the whole stack. My current tools of choice
+      are React and React-Native on TypeScript, and more recently .NET/C#, and
+      Go.
+    </p>
+    <p>
+      I'm currently working for <NoteLink note="query-doctor"
+        >Query Doctor</NoteLink
+      >, a small company building tools to help developers ship good Postgres
+      queries/schemas in production confidently.
+    </p>
+    <p>
+      Outside of work, I enjoy traveling, music & concerts, but also a lot of
+      programming and side-projects. I have a recent interest for taking better
+      care of my body: eating better, understanding what I eat, exercising more,
+      and going to the gym. Recently running: I’ve ran two half-marathons and
+      would like to run a full marathon next year. Previously, I did a lot of
+      sports photography.
+    </p>
+    <h2>What’s new?</h2>
+    <p>
+      I’m currently semi-nomad working and traveling the world, while building
+      an application to find cool coffee shops near you. Also slowly attempting
+      to learn <span lang="ru">Русский</span> and <span lang="es">español</span
+      >. Very recently the owner of my first dog, a <NoteLink note="samoyed"
+        >Samoyed</NoteLink
+      >, and enjoying every single bit of it.
+    </p>
+  </div>
 
-  <h2>What's new?</h2>
-  <p>
-    I’m currently semi-nomad working and traveling the world, while building an
-    application to find cool coffee shops near you. Also slowly attempting to
-    learn Russian.
-  </p>
-
-  <div slot="aside" class="my-photo">
-    <img src="/jpsl-photo.jpg" alt="Jean-Philippe's photo" />
+  <div slot="aside">
+    <Note id="query-doctor" label="Query Doctor">
+      {queryDoctor.body.map((text) => <p>{text}</p>)}
+      <p>
+        <a href="https://querydoctor.com" target="_blank"
+          >https://querydoctor.com</a
+        >
+      </p>
+    </Note>
+    <Note id="samoyed" label="Samoyed">
+      <p>
+        Samoyed are those cute bear-looking, white dogs, with a recognizable
+        smile, and those perky ears. Known to shed a lot, they are very fluffy,
+        often looking much larger than they truly are. They originate from
+        Siberia, Russia, where they used to be companions of the Samoyede tribe.
+        The Samoyed is considered a very family-friendly dog, gentle and
+        curious.
+      </p>
+      <p>Frequently asked:</p>
+      <p>
+        <strong>Doesn’t she get dirty?</strong><br />
+        Without proper care, yes! I do wash her legs/belly as we come back from walks,
+        and attempt for a full bath every few weeks. Unfortunately she loves the rain
+        and the mud.
+      </p>
+      <p>
+        <strong>Do you brush her a lot?</strong><br />
+        I attempt to a little bit so every day.
+      </p>
+    </Note>
   </div>
 </Layout>
-
-<style>
-  a {
-    color: #bbc1b8;
-  }
-
-  a:hover {
-    color: #fff;
-    text-decoration-color: #bbc1b8;
-  }
-
-  a:not(:hover) {
-    transition: 0.2s all ease-in-out;
-  }
-
-  .my-photo {
-    position: absolute;
-    z-index: 99999;
-    right: -150px;
-    top: 180px;
-    width: 200px;
-    border: 13px solid #b7bfb5;
-
-    @media screen and (max-width: 578px) {
-      display: none;
-    }
-  }
-
-  .my-photo img {
-    border-radius: 0;
-  }
-</style>

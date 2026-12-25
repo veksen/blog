@@ -1,0 +1,80 @@
+---
+interface Props {
+  id: string;
+  label: string;
+}
+
+const { id, label } = Astro.props;
+---
+
+<aside id={id} class="note flow" aria-label={label} hidden>
+  <slot />
+</aside>
+
+<script>
+  // Delegated, so it keeps working after client-side navigation
+  document.addEventListener("click", (e) => {
+    const clicked = (e.target as Element).closest(".note-link");
+    if (!clicked) return;
+    const opening = clicked.getAttribute("aria-expanded") !== "true";
+
+    // One note at a time: opening one closes the others
+    document.querySelectorAll(".note-link").forEach((link) => {
+      const open = opening && link === clicked;
+      const note = document.getElementById(link.getAttribute("aria-controls")!);
+      link.setAttribute("aria-expanded", String(open));
+      if (note) note.hidden = !open;
+      if (note && open) note.scrollIntoView({ block: "nearest" });
+    });
+  });
+</script>
+
+<style>
+  :global(.note-link) {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    line-height: 19px;
+    text-decoration: underline 1px;
+    text-underline-position: from-font;
+    cursor: pointer;
+  }
+
+  :global(.note-link:hover),
+  :global(.note-link[aria-expanded="true"]) {
+    background: var(--accent);
+    color: var(--ground);
+    box-shadow:
+      -2px 0 var(--accent),
+      2px 0 var(--accent);
+    text-decoration: none;
+  }
+
+  .note {
+    /* A blank 24px line between paragraphs, less the trimmed leading */
+    --text-gap: 35px;
+    scroll-margin-bottom: 32px;
+  }
+
+  .note[hidden] {
+    display: none;
+  }
+
+  .note :global(strong) {
+    color: var(--soft);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .note {
+      animation: note-in 0.2s ease-out;
+    }
+  }
+
+  @keyframes note-in {
+    from {
+      opacity: 0;
+    }
+  }
+</style>
