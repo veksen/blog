@@ -24,11 +24,51 @@ const isActive = href === pathname || href === "/" + (subpath?.[0] || "");
   // Delegated, so it keeps working after client-side navigation
   document.addEventListener("pointermove", (e) => {
     const a = (e.target as Element).closest?.<HTMLElement>("a[data-menu-link]");
+    releaseHover(e, a);
     if (!a) return;
     const r = a.getBoundingClientRect();
     a.style.setProperty("--mx", `${e.clientX - r.left}px`);
     a.style.setProperty("--my", `${e.clientY - r.top}px`);
   });
+
+  // Navigation replaces the links, and :hover matches nothing until the view
+  // transition ends. Mark the incoming link so its chip stays open meanwhile.
+  // Touch is left out: no pointermove would follow to release it.
+  document.addEventListener("astro:before-swap", (e) => {
+    if (!matchMedia("(hover: hover)").matches) return;
+    const from = document.querySelector<HTMLElement>(
+      "a[data-menu-link]:is(:hover, [data-hovered])"
+    );
+    if (!from) return;
+    const to = [
+      ...e.newDocument.querySelectorAll<HTMLElement>("a[data-menu-link]"),
+    ].find((a) => a.getAttribute("href") === from.getAttribute("href"));
+    if (!to) return;
+    to.dataset.hovered = "";
+    for (const name of ["--mx", "--my"]) {
+      to.style.setProperty(name, from.style.getPropertyValue(name));
+    }
+  });
+
+  document.documentElement.addEventListener("pointerleave", () =>
+    releaseHover()
+  );
+
+  // Hand back to :hover once the pointer reaches a link again, or has left
+  function releaseHover(e?: PointerEvent, over?: HTMLElement | null) {
+    const held = document.querySelector<HTMLElement>("a[data-hovered]");
+    if (!held) return;
+    if (e && !over) {
+      const r = held.getBoundingClientRect();
+      const inside =
+        e.clientX >= r.left &&
+        e.clientX < r.right &&
+        e.clientY >= r.top &&
+        e.clientY < r.bottom;
+      if (inside) return;
+    }
+    delete held.dataset.hovered;
+  }
 </script>
 
 <style>
@@ -116,17 +156,16 @@ const isActive = href === pathname || href === "/" + (subpath?.[0] || "");
     transform: translateY(var(--height));
   }
 
-  a:hover,
-  a:focus-visible {
+  a:is(:hover, :focus-visible, [data-hovered]) {
     color: white;
     outline: none;
   }
 
-  a:is(:hover, :focus-visible) > .text {
+  a:is(:hover, :focus-visible, [data-hovered]) > .text {
     transform: translateY(calc(var(--height) * -1));
   }
 
-  a:is(:hover, :focus-visible) > .chip {
+  a:is(:hover, :focus-visible, [data-hovered]) > .chip {
     clip-path: inset(0);
     opacity: 1;
     transition:
@@ -134,7 +173,7 @@ const isActive = href === pathname || href === "/" + (subpath?.[0] || "");
       opacity 0.05s;
   }
 
-  a:is(:hover, :focus-visible) > .chip > span {
+  a:is(:hover, :focus-visible, [data-hovered]) > .chip > span {
     transform: none;
   }
 
