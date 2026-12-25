@@ -3,7 +3,14 @@ import { Logo } from "@veksen/ui/logo";
 import BaseHead from "../components/BaseHead.astro";
 import Menu from "../components/Menu.astro";
 
-const { title, description } = Astro.props;
+interface Props {
+  title: string;
+  description: string;
+  /** Let the content use the sidebar's width too */
+  wide?: boolean;
+}
+
+const { title, description, wide = false } = Astro.props;
 ---
 
 <html lang="en">
@@ -16,7 +23,7 @@ const { title, description } = Astro.props;
       <Logo />
       <Menu />
     </header>
-    <div class="columns">
+    <div class:list={["columns", { wide }]}>
       <main transition:animate="none">
         <slot />
       </main>
@@ -104,6 +111,15 @@ const { title, description } = Astro.props;
           grid-template-columns:
             minmax(0, var(--content-width))
             minmax(0, var(--aside-width));
+          margin-right: 40px;
+        }
+      }
+
+      .columns.wide {
+        grid-template-columns: minmax(0, 1fr);
+        margin-bottom: 40px;
+
+        @media screen and (min-width: 1200px) {
           margin-right: 40px;
         }
       }
