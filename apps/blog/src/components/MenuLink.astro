@@ -22,24 +22,29 @@ const isActive = href === pathname || href === "/" + (subpath?.[0] || "");
 </a>
 
 <script>
+  // Last mouse position. Touch is left out: it has no hover to keep.
+  let pointer: { x: number; y: number } | undefined;
+
   // Delegated, so it keeps working after client-side navigation
-  document.addEventListener("pointermove", (e) => {
+  function onPointer(e: PointerEvent) {
+    if (e.pointerType !== "touch") pointer = { x: e.clientX, y: e.clientY };
     const a = (e.target as Element).closest?.<HTMLElement>("a[data-menu-link]");
-    releaseHover(e, a);
+    releaseHover(a);
     if (!a) return;
     const r = a.getBoundingClientRect();
     a.style.setProperty("--mx", `${e.clientX - r.left}px`);
     a.style.setProperty("--my", `${e.clientY - r.top}px`);
-  });
+  }
+  document.addEventListener("pointermove", onPointer);
+  document.addEventListener("pointerdown", onPointer);
 
   // Navigation replaces the links, and :hover matches nothing until the view
   // transition ends. Mark the incoming link so its chip stays open meanwhile.
-  // Touch is left out: no pointermove would follow to release it.
+  // If the mouse is moving, :hover is already lost here, so go by position.
   document.addEventListener("astro:before-swap", (e) => {
-    if (!matchMedia("(hover: hover)").matches) return;
-    const from = document.querySelector<HTMLElement>(
-      "a[data-menu-link]:is(:hover, [data-hovered])"
-    );
+    const from = [
+      ...document.querySelectorAll<HTMLElement>("a[data-menu-link]"),
+    ].find(isUnderPointer);
     if (!from) return;
     const to = [
       ...e.newDocument.querySelectorAll<HTMLElement>("a[data-menu-link]"),
@@ -51,24 +56,30 @@ const isActive = href === pathname || href === "/" + (subpath?.[0] || "");
     }
   });
 
-  document.documentElement.addEventListener("pointerleave", () =>
-    releaseHover()
-  );
+  // The new page starts at the top, which can move the link off the pointer
+  document.addEventListener("astro:page-load", () => releaseHover());
+
+  // Also fires during a view transition, with the pointer still on the link
+  document.documentElement.addEventListener("pointerleave", (e) => {
+    pointer = { x: e.clientX, y: e.clientY };
+    releaseHover();
+  });
+
+  function isUnderPointer(a: HTMLElement) {
+    if (!pointer) return false;
+    const r = a.getBoundingClientRect();
+    return (
+      pointer.x >= r.left &&
+      pointer.x < r.right &&
+      pointer.y >= r.top &&
+      pointer.y < r.bottom
+    );
+  }
 
   // Hand back to :hover once the pointer reaches a link again, or has left
-  function releaseHover(e?: PointerEvent, over?: HTMLElement | null) {
+  function releaseHover(over?: HTMLElement | null) {
     const held = document.querySelector<HTMLElement>("a[data-hovered]");
-    if (!held) return;
-    if (e && !over) {
-      const r = held.getBoundingClientRect();
-      const inside =
-        e.clientX >= r.left &&
-        e.clientX < r.right &&
-        e.clientY >= r.top &&
-        e.clientY < r.bottom;
-      if (inside) return;
-    }
-    delete held.dataset.hovered;
+    if (held && (over || !isUnderPointer(held))) delete held.dataset.hovered;
   }
 </script>
 
