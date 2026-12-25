@@ -11,9 +11,12 @@ interface Props {
 }
 
 const { title, description, wide = false } = Astro.props;
+
+// The html element turns off the page cross-fade: it overlays a resampled
+// snapshot of the old page, which makes the header text shimmer.
 ---
 
-<html lang="en">
+<html lang="en" transition:animate="none">
   <head>
     <BaseHead title={title} description={description} />
   </head>
@@ -24,7 +27,7 @@ const { title, description, wide = false } = Astro.props;
       <Menu />
     </header>
     <div class:list={["columns", { wide }]}>
-      <main transition:animate="none">
+      <main>
         <slot />
       </main>
       <slot name="aside" />

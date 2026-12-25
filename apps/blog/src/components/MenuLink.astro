@@ -16,6 +16,7 @@ const isActive = href === pathname || href === "/" + (subpath?.[0] || "");
   aria-current={isActive ? "page" : undefined}
   {...props}
 >
+  <span class="sizer" aria-hidden="true"><slot /></span>
   <span class="text"><slot /></span>
   <span class="chip" aria-hidden="true"><span><slot /></span></span>
 </a>
@@ -106,6 +107,16 @@ const isActive = href === pathname || href === "/" + (subpath?.[0] || "");
   a.active {
     font-weight: 700;
     color: white;
+  }
+
+  /* The active label is bold, so every link keeps the bold width. Otherwise the
+     links after it shift on each navigation. */
+  .sizer {
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: 700;
   }
 
   /* The rule stays put. On hover the chip grows out of it, and the labels
