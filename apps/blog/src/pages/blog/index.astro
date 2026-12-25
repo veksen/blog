@@ -50,10 +50,10 @@ const posts = blogCollection.sort(
   .post__title::before {
     content: "";
     display: block;
-    background: rgba(255, 255, 255, 0.6);
+    background: var(--decorative-line-color);
     opacity: var(--scroll-progress, 1);
     position: absolute;
-    top: var(--decorative-line-offset);
+    top: 50%;
     right: 100%;
     height: 1px;
     margin-right: var(--decorative-line-gutter);

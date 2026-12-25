@@ -1,5 +1,4 @@
 ---
-import { BubblyBackground } from "@veksen/ui/bubbly-background";
 import { Logo } from "@veksen/ui/logo";
 import BaseHead from "../components/BaseHead.astro";
 import Menu from "../components/Menu.astro";
@@ -13,131 +12,71 @@ const { title, description } = Astro.props;
   </head>
 
   <body>
-    <div class="container">
-      <div class="content">
-        <BubblyBackground className="bubbly-background" client:load />
-        <div class="content-inner">
-          <header>
-            <Logo />
-            <Menu />
-          </header>
-          <main transition:animate="none">
-            <slot />
-          </main>
-          <slot name="aside" />
-        </div>
-      </div>
-      <div class="structure">
-        <div class="structure-inner">
-          <img class="structure-image" src="/structure.jpg" alt="" />
-        </div>
-      </div>
+    <header>
+      <Logo />
+      <Menu />
+    </header>
+    <div class="columns">
+      <main transition:animate="none">
+        <slot />
+      </main>
+      <slot name="aside" />
     </div>
     <style>
       body {
-        background-color: #121110;
-        overflow: hidden;
-        --outer-spacing: 64px;
-        --logo-width: 104px;
-        --inner-spacing: 40px;
-        --structure-width: 315px;
-        --structure-border: 44px;
-        --content-width: 770px;
-        --decorative-line-offset: 50%;
+        --outer-spacing: 46px;
+        --logo-width: 55px;
+        --inner-spacing: 36px;
+        --content-width: 650px;
+        --aside-width: 499px;
+        --decorative-line-color: rgb(217 217 217 / 0.5);
         --decorative-line-gutter: 20px;
+        --decorative-line-top: 30px;
+        --content-left: calc(
+          var(--outer-spacing) + var(--logo-width) + var(--inner-spacing)
+        );
 
-        @media screen and (max-width: 1024px) {
-          --outer-spacing: 48px;
-          --logo-width: 80px;
-          --inner-spacing: 20px;
-          --structure-width: 175px;
-          --structure-border: 22px;
-        }
+        background-color: var(--ground);
 
-        @media screen and (max-width: 578px) {
+        @media screen and (max-width: 768px) {
           --outer-spacing: 24px;
-          --logo-width: 64px;
-          --inner-spacing: 20px;
-          --structure-width: 55px;
-          --structure-border: 22px;
+          --inner-spacing: 24px;
         }
 
         @media screen and (max-width: 480px) {
           --outer-spacing: 16px;
-          --logo-width: 64px;
-          --inner-spacing: 20px;
-          --structure-width: 0;
-          --structure-border: 0;
+          --logo-width: 44px;
+          --inner-spacing: 16px;
         }
       }
 
-      .bubbly-background {
-        pointer-events: none;
-        opacity: 0.05;
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-      }
-
-      .container {
-        position: relative;
-        display: flex;
-        margin-right: var(--structure-width);
-      }
-
-      .content {
-        overflow-y: scroll;
-        height: 100dvh;
-        flex-grow: 1;
-      }
-
-      .content-inner {
-        margin-left: auto;
-        margin-right: auto;
-        max-width: calc(
-          var(--content-width) + var(--outer-spacing) * 2 +
-            var(--inner-spacing) + var(--logo-width)
-        );
-      }
-
-      .content::-webkit-scrollbar {
-        width: 13px;
-        background: transparent;
-      }
-
-      .content::-webkit-scrollbar-track {
-        background: transparent;
-      }
-
-      .content::-webkit-scrollbar-thumb {
-        background: hsla(108, 7%, 73%, 0.45);
-        border-radius: 4px;
-      }
-
-      .content::-webkit-scrollbar-thumb:hover {
-        background: hsla(108, 7%, 73%, 0.65);
-      }
-
       header {
-        margin-top: var(--outer-spacing);
+        margin-top: calc(
+          var(--decorative-line-top) + var(--decorative-line-gutter)
+        );
+        min-height: var(--logo-width);
         padding: 0 var(--outer-spacing);
         display: flex;
-        gap: var(--inner-spacing);
         align-items: center;
       }
 
       .logo {
         position: fixed;
+        top: calc(var(--decorative-line-top) + var(--decorative-line-gutter));
+        z-index: 1;
+      }
+
+      .logo :global(svg) {
+        display: block;
+        width: var(--logo-width);
+        height: var(--logo-width);
       }
 
       .logo::before,
       .logo::after {
         content: "";
         display: block;
-        background: #fff;
-        opacity: 0.6;
+        background: var(--decorative-line-color);
         position: absolute;
         width: 1px;
         left: 50%;
@@ -146,6 +85,7 @@ const { title, description } = Astro.props;
 
       .logo::before {
         bottom: 100%;
+        height: var(--decorative-line-top);
         margin-bottom: var(--decorative-line-gutter);
       }
 
@@ -154,76 +94,44 @@ const { title, description } = Astro.props;
         margin-top: var(--decorative-line-gutter);
       }
 
-      main {
-        margin-left: calc(
-          var(--outer-spacing) + var(--logo-width) + var(--inner-spacing)
-        );
-        margin-right: var(--outer-spacing);
-        margin-bottom: var(--outer-spacing);
-        margin-top: 44px;
-        max-width: 770px;
-      }
+      .columns {
+        display: grid;
+        grid-template-columns: minmax(0, var(--content-width));
+        gap: 32px 74px;
+        margin: 20px var(--outer-spacing) 64px var(--content-left);
 
-      .structure {
-        overflow: hidden;
-        position: fixed;
-        width: var(--structure-width);
-        border: var(--structure-border) solid #b9c0b6;
-        border-right: none;
-        top: 0;
-        right: 0;
-        bottom: 0;
-      }
-
-      .structure-inner {
-        position: relative;
-        width: 100%;
-        height: 100%;
-      }
-
-      .structure-image {
-        position: absolute;
-        top: 0;
-        left: 0;
-        bottom: 0;
-        border-radius: 0;
-        width: auto;
-        min-width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: top left;
-        margin: 0;
+        @media screen and (min-width: 1200px) {
+          grid-template-columns:
+            minmax(0, var(--content-width))
+            minmax(0, var(--aside-width));
+          margin-right: 40px;
+        }
       }
     </style>
 
     <script>
-      const dissapearanceThresholdInPixels = 50;
+      const fadeDistance = 50;
 
-      function getValue(scrollTop: number) {
-        return Math.max(
-          0,
-          Math.min(1, scrollTop / dissapearanceThresholdInPixels)
-        );
+      // Heading ticks fade out as they reach the fixed logo. Listening on
+      // window survives client-side navigation, which replaces the body.
+      function fadeTicks() {
+        const logo = document.querySelector(".logo");
+        if (!logo) return;
+        const logoBottom = logo.getBoundingClientRect().bottom;
+
+        document
+          .querySelectorAll<HTMLElement>(".post__title")
+          .forEach((title) => {
+            const distance = title.getBoundingClientRect().top - logoBottom;
+            const progress = Math.max(0, Math.min(1, distance / fadeDistance));
+            title.style.setProperty(
+              "--scroll-progress",
+              window.scrollY > 0 ? progress.toString() : "1"
+            );
+          });
       }
 
-      const content = document.querySelector(".content");
-
-      content?.addEventListener("scroll", () => {
-        const postTitle =
-          document.querySelectorAll<HTMLElement>(".post__title");
-        const logo = document.querySelector<HTMLElement>(".logo");
-
-        if (logo && postTitle.length > 0) {
-          const logoRect = logo.getBoundingClientRect();
-
-          postTitle.forEach((postTitle) => {
-            const rect = postTitle.getBoundingClientRect();
-            const distanceFromLogo = rect.top - logoRect.bottom;
-            const value = getValue(distanceFromLogo);
-            postTitle.style.setProperty("--scroll-progress", value.toString());
-          });
-        }
-      });
+      window.addEventListener("scroll", fadeTicks, { passive: true });
     </script>
   </body>
 </html>

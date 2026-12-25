@@ -5,7 +5,11 @@
  */
 
 :root {
-  --accent: #2337ff;
+  --ground: #131313;
+  --accent: #ffed25;
+  --soft: #d0d0d0;
+  /* Space between text blocks, measured cap-top to baseline as in Paper */
+  --text-gap: 24px;
   --accent-dark: #000d8a;
   --black: 15, 18, 25;
   --gray: 96, 115, 159;
@@ -15,8 +19,8 @@
 
   /* Base Typography */
   --base-font-size: 18px;
-  --font-family-heading: "DarkerGrotesque", sans-serif;
-  --font-family-body: "DarkerGrotesque", sans-serif;
+  --font-family-heading: "Instrument Sans", system-ui, sans-serif;
+  --font-family-body: "Instrument Sans", system-ui, sans-serif;
 
   /* Font Scale */
   --font-scale-f7-size: 2.5rem; /* 45px */
@@ -61,29 +65,42 @@
   --font-scale-f1: var(--font-scale-f1-weight) var(--font-scale-f1-size) /
     var(--font-scale-f1-line-height) var(--font-scale-f1-family);
 
-  --box-shadow: 0 2px 6px rgba(var(--gray), 25%),
-    0 8px 24px rgba(var(--gray), 33%), 0 16px 32px rgba(var(--gray), 33%);
+  --box-shadow:
+    0 2px 6px rgba(var(--gray), 25%), 0 8px 24px rgba(var(--gray), 33%),
+    0 16px 32px rgba(var(--gray), 33%);
 }
 
 @font-face {
-  font-family: "DarkerGrotesque";
-  src: url("/fonts/DarkerGrotesque-VariableFont_wght.ttf") format("truetype");
-  font-weight: 300 900;
+  font-family: "Instrument Sans";
+  src: url("/fonts/InstrumentSans-latin.woff2") format("woff2");
+  font-weight: 400 700;
   font-style: normal;
   font-display: swap;
 }
 
+/* Same font with the line box cut to cap height, for the menu */
+@font-face {
+  font-family: "Instrument Sans CapBox";
+  src: url("/fonts/InstrumentSans-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  ascent-override: 70%;
+  descent-override: 0%;
+  line-gap-override: 0%;
+}
+
 body {
-  font-family: "DarkerGrotesque", sans-serif;
+  font-family: var(--font-family-body);
   margin: 0;
   padding: 0;
   text-align: left;
   word-wrap: break-word;
   overflow-wrap: break-word;
   color: white;
-  font-size: 20px;
-  line-height: 1.36;
-  font: var(--font-scale-f2);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
 }
 
 h1,
@@ -94,24 +111,24 @@ h5,
 h6 {
   margin: 0 0 0.5rem 0;
   color: white;
+  font-family: var(--font-family-heading);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
-h1,
 .as-f7 {
   font: var(--font-scale-f7);
 }
 
-h2,
 .as-f5 {
   font: var(--font-scale-f5);
 }
 
-h3,
 .as-f4 {
   font: var(--font-scale-f4);
 }
 
-h4,
 .as-f3 {
   font: var(--font-scale-f3);
   text-transform: uppercase;
@@ -119,7 +136,10 @@ h4,
 
 p,
 .as-f2 {
-  font: var(--font-scale-f2);
+  font-family: var(--font-family-body);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
   margin-bottom: 1em;
 }
 
@@ -130,10 +150,36 @@ b {
 
 a {
   color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-position: from-font;
 }
 
 a:hover {
-  color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Trim to cap height so gaps match the design. Browsers without text-box keep
+   the untrimmed line boxes, so their gap is smaller by the same amount. */
+.flow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--text-gap);
+}
+
+.flow :is(h1, h2, h3, p) {
+  margin: 0;
+  text-box: trim-both cap alphabetic;
+}
+
+@supports not (text-box: trim-both cap alphabetic) {
+  :root {
+    --text-gap: 12px;
+  }
 }
 
 .prose p {

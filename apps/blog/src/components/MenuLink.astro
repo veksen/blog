@@ -1,9 +1,7 @@
 ---
 import type { HTMLAttributes } from "astro/types";
 
-type Props = HTMLAttributes<"a"> & {
-  disabled?: boolean;
-};
+type Props = HTMLAttributes<"a">;
 
 const { href, class: className, ...props } = Astro.props;
 const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, "");
@@ -11,100 +9,140 @@ const subpath = pathname.match(/[^\/]+/g);
 const isActive = href === pathname || href === "/" + (subpath?.[0] || "");
 ---
 
-<a href={href} class:list={[className, { active: isActive }]} {...props}>
+<a
+  data-menu-link
+  href={href}
+  class:list={[className, { active: isActive }]}
+  aria-current={isActive ? "page" : undefined}
+  {...props}
+>
   <span class="text"><slot /></span>
-  <span class="text-hover"><slot /></span>
+  <span class="chip" aria-hidden="true"><span><slot /></span></span>
 </a>
+
+<script>
+  // Delegated, so it keeps working after client-side navigation
+  document.addEventListener("pointermove", (e) => {
+    const a = (e.target as Element).closest?.<HTMLElement>("a[data-menu-link]");
+    if (!a) return;
+    const r = a.getBoundingClientRect();
+    a.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    a.style.setProperty("--my", `${e.clientY - r.top}px`);
+  });
+</script>
 
 <style>
   a {
-    --padding-top: 2px;
-    --padding-bottom: 4px;
-    --padding-x: 5px;
+    --gap: 5px;
+    --rule: 2px;
+    --padding-top: 6px;
+    --padding-x: 6px;
+    --chip-bg: white;
+    --chip-edge: #e0e0e0;
+    --chip-glow: 64px;
+    --chip-ink: var(--ground);
+    /* Whole pixels, so the chip and the rule share a bottom edge */
+    --height: 26px;
+    --motion: 0.3s cubic-bezier(0.3, 0.6, 0.2, 1);
+    --mx: 50%;
+    --my: 50%;
+
     position: relative;
-    font-size: 24px;
     display: inline-block;
-    text-decoration: none;
-    text-transform: uppercase;
-    font-weight: 700;
-    color: white;
-    white-space: nowrap;
-    padding: var(--padding-top) var(--padding-x) var(--padding-bottom)
-      var(--padding-x);
+    height: var(--height);
     overflow: hidden;
-  }
-
-  a[disabled] {
-    user-select: none;
-    pointer-events: none;
-    color: rgba(255, 255, 255, 0.2);
-  }
-
-  a[disabled] .text::after {
-    background: rgba(255, 255, 255, 0.2);
-  }
-
-  a[disabled]::after {
-    position: absolute;
-    top: 0;
-    right: 0;
-    content: "soon";
-    background: #c84209;
-    font-size: 0.85rem;
-    color: #ccc;
-  }
-
-  a > .text::after {
-    content: "";
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    height: 4px;
-    background: white;
-  }
-
-  a:hover::after {
-    opacity: 0;
-  }
-
-  a > .text {
-    position: relative;
-    top: 0;
-    transition: 0.3s all ease-in-out;
-  }
-
-  a:hover > .text {
-    top: -40px;
-  }
-
-  a > .text-hover {
-    position: absolute;
-    left: var(--padding-x);
-    bottom: -40px;
-    transition: 0.3s all ease-in-out;
-  }
-
-  a:hover > .text-hover {
-    left: var(--padding-x);
-    bottom: var(--padding-x);
-  }
-
-  a::before {
-    content: "";
-  }
-
-  a:hover::before {
-    z-index: -1;
-    position: absolute;
-    top: calc(var(--padding-top) * -1);
-    left: calc(var(--padding-x) * -1);
-    right: calc(var(--padding-x) * -1);
-    bottom: calc(var(--padding-bottom) * -1);
-    background: #c84209;
+    padding: var(--padding-top) var(--padding-x) calc(var(--gap) + var(--rule));
+    margin: calc(var(--padding-top) * -1) calc(var(--padding-x) * -1) 0;
+    font-family: "Instrument Sans CapBox", var(--font-family-body);
+    font-size: 18px;
+    font-weight: 500;
+    line-height: normal;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    color: rgb(255 255 255 / 0.7);
   }
 
   a.active {
-    /* .. */
+    font-weight: 700;
+    color: white;
+  }
+
+  /* The rule stays put. On hover the chip grows out of it, and the labels
+     scroll with the chip's top edge: old label ahead of it, new one behind. */
+  a::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: var(--padding-x);
+    right: var(--padding-x);
+    height: var(--rule);
+    background: currentColor;
+  }
+
+  a,
+  a::after {
+    transition:
+      color 0.2s,
+      background-color 0.2s;
+  }
+
+  a > .text,
+  .chip > span {
+    display: block;
+    transition: transform var(--motion);
+  }
+
+  .chip {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    padding: var(--padding-top) var(--padding-x) 0;
+    background: radial-gradient(
+      circle var(--chip-glow) at var(--mx) var(--my),
+      var(--chip-bg),
+      var(--chip-edge)
+    );
+    color: var(--chip-ink);
+    /* At rest, cut down to exactly the rule */
+    clip-path: inset(calc(100% - var(--rule)) var(--padding-x) 0);
+    opacity: 0;
+    transition:
+      clip-path var(--motion),
+      opacity 0.1s 0.2s;
+  }
+
+  .chip > span {
+    transform: translateY(var(--height));
+  }
+
+  a:hover,
+  a:focus-visible {
+    color: white;
+    outline: none;
+  }
+
+  a:is(:hover, :focus-visible) > .text {
+    transform: translateY(calc(var(--height) * -1));
+  }
+
+  a:is(:hover, :focus-visible) > .chip {
+    clip-path: inset(0);
+    opacity: 1;
+    transition:
+      clip-path var(--motion),
+      opacity 0.05s;
+  }
+
+  a:is(:hover, :focus-visible) > .chip > span {
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    a > .text,
+    a > .chip,
+    .chip > span {
+      transition: none !important;
+    }
   }
 </style>
