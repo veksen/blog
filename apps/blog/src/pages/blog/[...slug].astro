@@ -2,6 +2,7 @@
 import { type CollectionEntry, getCollection } from "astro:content";
 import { render } from "astro:content";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../../consts";
+import PostTitle from "../../components/PostTitle.astro";
 import Layout from "../../layouts/Base.astro";
 
 export async function getStaticPaths() {
@@ -22,26 +23,15 @@ const { Content } = await render(post);
 
 <Layout {...post.data} title={SITE_TITLE} description={SITE_DESCRIPTION}>
   <p class="section-label">Writing</p>
-  <h1 class="post__title">{post.data.title}</h1>
-  <Content />
+  <PostTitle as="h1">{post.data.title}</PostTitle>
+  <div class="post__body">
+    <Content />
+  </div>
 </Layout>
 
 <style>
-  .post__title {
-    position: relative;
-    width: fit-content;
-    border-bottom: 2px solid transparent;
-  }
-
-  /* Tick joining the first line of the title to the vertical line */
-  .post__title::before {
-    content: "";
-    position: absolute;
-    top: 0.5lh;
-    right: calc(100% + 15px);
-    width: calc(var(--logo-width) / 2 + var(--inner-spacing) - 15px);
-    height: 1px;
-    background: var(--decorative-line-color);
-    opacity: var(--scroll-progress, 1);
+  .post__body {
+    /* Less the space above the capitals in the first line */
+    margin-top: calc(var(--text-gap) - 6px);
   }
 </style>

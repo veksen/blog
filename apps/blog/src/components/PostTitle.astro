@@ -1,0 +1,40 @@
+---
+// Shared by the list and the article page, so the title stays put between them
+interface Props {
+  as: "h1" | "h2";
+}
+
+const { as: Heading } = Astro.props;
+---
+
+<Heading class="post__title"><slot /></Heading>
+
+<style>
+  .post__title {
+    --first-line-center: 0.5lh;
+    position: relative;
+    width: fit-content;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  /* The title's box starts at the cap line, and capitals are 0.7em tall */
+  @supports (text-box: trim-both cap alphabetic) {
+    .post__title {
+      --first-line-center: 0.35em;
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  /* Tick joining the first line of the title to the vertical line */
+  .post__title::before {
+    content: "";
+    position: absolute;
+    top: var(--first-line-center);
+    right: calc(100% + 15px);
+    width: calc(var(--logo-width) / 2 + var(--inner-spacing) - 15px);
+    height: 1px;
+    background: var(--decorative-line-color);
+    opacity: var(--scroll-progress, 1);
+  }
+</style>
