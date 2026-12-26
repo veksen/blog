@@ -182,6 +182,16 @@ a:hover {
   }
 }
 
+/* Names the section above a page's titles, and stays quieter than them */
+.section-label {
+  margin: 0 0 20px;
+  color: var(--soft);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 24px;
+  text-transform: uppercase;
+}
+
 .prose p {
   margin-bottom: 2em;
 }

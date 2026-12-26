@@ -18,7 +18,7 @@ const { Content } = await render(post);
 ---
 
 <Layout {...post.data} title={SITE_TITLE} description={SITE_DESCRIPTION}>
-  <h4>Writing</h4>
+  <p class="section-label">Writing</p>
   <h1 class="post__title">{post.data.title}</h1>
   <Content />
 </Layout>
@@ -30,16 +30,15 @@ const { Content } = await render(post);
     border-bottom: 2px solid transparent;
   }
 
+  /* Tick joining the first line of the title to the vertical line */
   .post__title::before {
     content: "";
-    display: block;
+    position: absolute;
+    top: 0.5lh;
+    right: calc(100% + 15px);
+    width: calc(var(--logo-width) / 2 + var(--inner-spacing) - 15px);
+    height: 1px;
     background: var(--decorative-line-color);
     opacity: var(--scroll-progress, 1);
-    position: absolute;
-    top: 50%;
-    right: 100%;
-    height: 1px;
-    margin-right: var(--decorative-line-gutter);
-    width: calc(var(--logo-width) * 0.5 + var(--inner-spacing) - 1px - 20px);
   }
 </style>
