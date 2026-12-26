@@ -16,7 +16,6 @@ const isActive = href === pathname || href === "/" + (subpath?.[0] || "");
   aria-current={isActive ? "page" : undefined}
   {...props}
 >
-  <span class="sizer" aria-hidden="true"><slot /></span>
   <span class="text"><slot /></span>
   <span class="chip" aria-hidden="true"><span><slot /></span></span>
 </a>
@@ -115,23 +114,9 @@ const isActive = href === pathname || href === "/" + (subpath?.[0] || "");
     color: rgb(255 255 255 / 0.7);
   }
 
-  a.active {
-    font-weight: 700;
-    color: white;
-  }
-
-  /* The active label is bold, so every link keeps the bold width. Otherwise the
-     links after it shift on each navigation. */
-  .sizer {
-    display: block;
-    height: 0;
-    overflow: hidden;
-    visibility: hidden;
-    font-weight: 700;
-  }
-
   /* The rule stays put. On hover the chip grows out of it, and the labels
-     scroll with the chip's top edge: old label ahead of it, new one behind. */
+     scroll with the chip's top edge: old label ahead of it, new one behind.
+     The current page's chip is always open. */
   a::after {
     content: "";
     position: absolute;
@@ -178,16 +163,22 @@ const isActive = href === pathname || href === "/" + (subpath?.[0] || "");
     transform: translateY(var(--height));
   }
 
-  a:is(:hover, :focus-visible, [data-hovered]) {
+  a:is(.active, :hover, :focus-visible, [data-hovered]) {
     color: white;
     outline: none;
   }
 
-  a:is(:hover, :focus-visible, [data-hovered]) > .text {
+  /* Covered by the open chip, but rounding can leave a sliver below it */
+  a:is(.active, :hover, :focus-visible, [data-hovered])::after {
+    opacity: 0;
+    transition: opacity 0s 0.05s;
+  }
+
+  a:is(.active, :hover, :focus-visible, [data-hovered]) > .text {
     transform: translateY(calc(var(--height) * -1));
   }
 
-  a:is(:hover, :focus-visible, [data-hovered]) > .chip {
+  a:is(.active, :hover, :focus-visible, [data-hovered]) > .chip {
     clip-path: inset(0);
     opacity: 1;
     transition:
@@ -195,8 +186,14 @@ const isActive = href === pathname || href === "/" + (subpath?.[0] || "");
       opacity 0.05s;
   }
 
-  a:is(:hover, :focus-visible, [data-hovered]) > .chip > span {
+  a:is(.active, :hover, :focus-visible, [data-hovered]) > .chip > span {
     transform: none;
+  }
+
+  /* The chip is already open here, so focus needs its own mark */
+  a.active:focus-visible {
+    outline: 2px solid white;
+    outline-offset: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {
