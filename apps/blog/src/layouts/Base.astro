@@ -11,6 +11,7 @@ interface Props {
 }
 
 const { title, description, wide = false } = Astro.props;
+const hasAside = Astro.slots.has("aside");
 
 // The html element turns off the page cross-fade: it overlays a resampled
 // snapshot of the old page, which makes the header text shimmer.
@@ -26,7 +27,7 @@ const { title, description, wide = false } = Astro.props;
       <Logo />
       <Menu />
     </header>
-    <div class:list={["columns", { wide }]}>
+    <div class:list={["columns", { wide, "with-aside": hasAside }]}>
       <main>
         <slot />
       </main>
@@ -111,10 +112,15 @@ const { title, description, wide = false } = Astro.props;
         margin: 20px var(--outer-spacing) 64px var(--content-left);
 
         @media screen and (min-width: 1200px) {
+          margin-right: 40px;
+        }
+      }
+
+      .columns.with-aside {
+        @media screen and (min-width: 1200px) {
           grid-template-columns:
             minmax(0, var(--content-width))
             minmax(0, var(--aside-width));
-          margin-right: 40px;
         }
       }
 
