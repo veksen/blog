@@ -70,21 +70,23 @@
     0 16px 32px rgba(var(--gray), 33%);
 }
 
+/* Inlined, so text never paints in a fallback font and then shifts */
 @font-face {
   font-family: "Instrument Sans";
-  src: url("/fonts/InstrumentSans-latin.woff2") format("woff2");
+  src: url("../assets/fonts/InstrumentSans-latin.woff2?inline") format("woff2");
   font-weight: 400 700;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
-/* Same font with the line box cut to cap height, for the menu */
+/* Same font with the line box cut to cap height, for the menu. The file holds
+   only weight 500 and basic Latin, so the copy stays small. */
 @font-face {
   font-family: "Instrument Sans CapBox";
-  src: url("/fonts/InstrumentSans-latin.woff2") format("woff2");
-  font-weight: 400 700;
+  src: url("../assets/fonts/InstrumentSans-menu.woff2?inline") format("woff2");
+  font-weight: 500;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
   ascent-override: 70%;
   descent-override: 0%;
   line-gap-override: 0%;
