@@ -3,6 +3,7 @@ title: 'First post'
 description: 'Lorem ipsum dolor sit amet'
 tags: ['dev', 'front-end']
 pubDate: 'Jul 08 2022'
+draft: true
 heroImage: '/blog-placeholder-3.jpg'
 ---
 

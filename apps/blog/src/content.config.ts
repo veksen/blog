@@ -11,6 +11,8 @@ const blog = defineCollection({
     tags: z.array(z.string()),
     // Transform string to Date object
     pubDate: z.coerce.date(),
+    /** Left out of the built site; still shown by `astro dev` */
+    draft: z.boolean().default(false),
     updatedDate: z.coerce.date().optional(),
     heroImage: z.string().optional(),
   }),

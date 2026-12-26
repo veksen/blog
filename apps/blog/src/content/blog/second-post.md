@@ -3,6 +3,7 @@ title: 'Second post'
 description: 'Lorem ipsum dolor sit amet'
 tags: ['dev', 'front-end', 'react']
 pubDate: 'Jul 15 2022'
+draft: true
 heroImage: '/blog-placeholder-4.jpg'
 ---
 
